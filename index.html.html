@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAYEM ONLINE SHOP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b1420;
+    --bg-soft:#101d2e;
+    --panel:#142338;
+    --line:#233650;
+    --copper:#c7793f;
+    --copper-bright:#e69a5c;
+    --brass:#d8b463;
+    --live:#e4c14a; /* hazard/live-wire yellow */
+    --text:#eef1ef;
+    --text-dim:#93a5bd;
+    --ok:#5fae7a;
+    --header-h:70px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth; scroll-padding-top:calc(var(--header-h) + 14px);}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  .display{font-family:'Orbitron', 'Inter', sans-serif;}
+  .mono{font-family:'JetBrains Mono', monospace; letter-spacing:.03em;}
+
+  /* subtle circuit-grid backdrop */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size:42px 42px;
+    opacity:.06;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  /* ===== Top utility bar (email / whatsapp, sits inside the header now) ===== */
+  .nav-actions{
+    display:flex; align-items:center; gap:10px;
+    margin-left:auto;
+    flex-shrink:0;
+  }
+  .icon-btn{
+    position:relative;
+    display:flex; align-items:center; justify-content:center;
+    width:42px; height:42px;
+    border-radius:10px;
+    background:rgba(20,35,56,.85);
+    border:1px solid var(--line);
+    backdrop-filter:blur(6px);
+    color:var(--text);
+    text-decoration:none;
+    transition:transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+  .icon-btn:hover{
+    transform:translateY(-2px);
+    border-color:var(--copper-bright);
+    background:rgba(199,121,63,.15);
+  }
+  .icon-btn svg{width:20px; height:20px;}
+
+  /* custom tooltip label under the icon, nudged left so it doesn't run off the screen edge */
+  .icon-btn::after{
+    content:attr(data-label);
+    position:absolute;
+    top:calc(100% + 8px);
+    right:-6px;
+    font-family:'Inter', sans-serif;
+    font-size:.72rem;
+    white-space:nowrap;
+    color:var(--text-dim);
+    background:var(--panel);
+    border:1px solid var(--line);
+    padding:4px 9px;
+    border-radius:7px;
+    opacity:0; visibility:hidden;
+    transform:translateY(-4px);
+    transition:opacity .15s ease, transform .15s ease, visibility .15s;
+    pointer-events:none;
+  }
+  .icon-btn:hover::after{
+    opacity:1; visibility:visible; transform:translateY(0);
+  }
+
+  /* ===== Header / nav ===== */
+  header{
+    position:fixed; top:0; left:0; right:0; width:100%;
+    z-index:50;
+    background:rgba(11,20,32,.92);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-wrap{
+    max-width:1180px; margin:0 auto;
+    display:flex; align-items:center;
+    padding:16px 24px;
+    gap:24px;
+  }
+  .brand{
+    font-family:'Orbitron', sans-serif;
+    font-weight:800;
+    font-size:1.75rem;
+    text-transform:uppercase;
+    color:var(--text);
+    text-decoration:none;
+    display:flex; align-items:center; gap:10px;
+    white-space:nowrap;
+  }
+  .brand .nayem-text{
+    animation:brandColorCycle 12s steps(1) infinite;
+    white-space:nowrap;
+  }
+  @keyframes brandColorCycle{
+    0%{   color:#e69a5c; }
+    16.66%{ color:#e4c14a; }
+    33.33%{ color:#4fb6a8; }
+    50%{  color:#5b9bd5; }
+    66.66%{ color:#9d7bd8; }
+    83.33%{ color:#d9685c; }
+    100%{ color:#e69a5c; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .brand .nayem-text{ animation:none; color:var(--copper-bright); }
+    .brand-slide-track{ animation:none !important; }
+  }
+  .brand .logo-mark{
+    flex-shrink:0;
+    filter:drop-shadow(0 0 7px rgba(230,154,92,.5));
+    transition:transform .3s ease;
+  }
+  .brand:hover .logo-mark{ transform:rotate(-8deg) scale(1.05); }
+
+  /* confined sliding wordmark — text scrolls within this small fixed box only */
+  .brand-slide{
+    width:190px;
+    height:30px;
+    overflow:hidden;
+    position:relative;
+    flex-shrink:0;
+  }
+  .brand-slide::before, .brand-slide::after{
+    content:"";
+    position:absolute; top:0; bottom:0; width:18px; z-index:2;
+    pointer-events:none;
+  }
+  .brand-slide::before{ left:0; background:linear-gradient(90deg, var(--bg-soft), transparent); }
+  .brand-slide::after{ right:0; background:linear-gradient(-90deg, var(--bg-soft), transparent); }
+  .brand-slide-track{
+    display:flex;
+    width:max-content;
+    position:absolute; top:0; left:0; height:100%;
+    animation:brandSlide 8s linear infinite;
+    will-change:transform;
+    backface-visibility:hidden;
+  }
+  .brand-slide-group{
+    display:flex;
+    align-items:center;
+    gap:46px;
+    padding-right:46px;
+    flex-shrink:0;
+  }
+  .brand-slide-track .nayem-text{
+    display:flex; align-items:baseline; gap:8px;
+  }
+  .brand-sub{
+    font-size:.62rem;
+    font-weight:500;
+    color:var(--text-dim);
+    letter-spacing:.06em;
+  }
+  @keyframes brandSlide{
+    from{ transform:translate3d(0,0,0); }
+    to{ transform:translate3d(-50%,0,0); }
+  }
+
+  nav.menu{display:flex; gap:16px;}
+  .menu > li{list-style:none; position:relative;}
+  .menu{display:flex;}
+  .nav-ic{
+    width:14px; height:14px;
+    flex-shrink:0;
+    color:var(--text-dim);
+    transition:color .22s ease, transform .22s ease;
+  }
+  .menu-link{
+    display:flex; align-items:center; gap:6px;
+    padding:6px 13px;
+    color:var(--text-dim);
+    text-decoration:none;
+    font-weight:500;
+    font-size:.82rem;
+    border-radius:24px;
+    border:1px solid var(--line);
+    background:linear-gradient(180deg, var(--bg-soft), var(--panel));
+    box-shadow:0 1px 0 rgba(255,255,255,.02) inset, 0 6px 14px -10px rgba(0,0,0,.5);
+    cursor:pointer;
+    transition:color .22s ease, background .22s ease, border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+  }
+  .menu-link:hover{ color:var(--text); }
+  li[data-accent] .menu-link:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+    background:linear-gradient(180deg, rgba(var(--accent-rgb),.16), rgba(var(--accent-rgb),.08));
+    box-shadow:0 12px 26px -10px rgba(var(--accent-rgb), .5);
+    transform:translateY(-2px);
+  }
+  li[data-accent] .menu-link:hover .nav-ic{
+    color:var(--accent);
+    transform:scale(1.12);
+  }
+  .menu-link .caret{ font-size:.6rem; margin-left:-2px; transition:transform .2s; color:var(--copper);}
+  li.has-dropdown:hover .caret{ transform:rotate(180deg); }
+
+  /* dropdown = "folder" panel */
+  .dropdown{
+    position:absolute; top:calc(100% + 10px); left:0;
+    min-width:230px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:8px;
+    opacity:0; visibility:hidden; transform:translateY(-8px);
+    transition:opacity .18s ease, transform .18s ease, visibility .18s;
+    box-shadow:0 18px 40px rgba(0,0,0,.4);
+    z-index:60;
+  }
+  li.has-dropdown:hover .dropdown{
+    opacity:1; visibility:visible; transform:translateY(0);
+  }
+  .dropdown a{
+    display:flex; align-items:center; gap:10px;
+    padding:9px 10px;
+    color:var(--text-dim);
+    text-decoration:none;
+    font-size:.9rem;
+    border-radius:8px;
+    transition:background .15s, color .15s;
+  }
+  .dropdown a:hover{ background:rgba(199,121,63,.14); color:var(--copper-bright); }
+  .folder-ic{ color:var(--brass); font-size:.95rem; }
+
+  .menu-toggle{ display:none; }
+
+  main{
+    display:block;
+    padding-top:var(--header-h);
+  }
+  .hero{
+    position:relative; z-index:1;
+    max-width:1180px; margin:0 auto;
+    padding:56px 24px 70px;
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:40px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--copper-bright);
+    font-size:.8rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    margin-bottom:18px;
+    font-family:'JetBrains Mono', monospace;
+  }
+  .eyebrow::before{
+    content:""; width:22px; height:2px; background:var(--live);
+  }
+  h1.hero-name{
+    font-family:'Orbitron', sans-serif;
+    font-weight:900;
+    font-size:clamp(4rem, 10vw, 7.4rem);
+    line-height:.9;
+    color:var(--text);
+    letter-spacing:.005em;
+    text-transform:uppercase;
+  }
+  h1.hero-name .accent{ color:var(--copper-bright); position:relative; }
+  .hero-sub{
+    margin-top:20px;
+    font-size:1.15rem;
+    color:var(--text-dim);
+    max-width:34ch;
+  }
+  .hero-cta{
+    margin-top:32px;
+    display:flex; gap:14px; flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:13px 24px;
+    border-radius:10px;
+    font-weight:600;
+    text-decoration:none;
+    font-size:.95rem;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--copper), var(--copper-bright));
+    color:#1a1208;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 30px rgba(199,121,63,.35); }
+  .btn-ghost{
+    border:1px solid var(--line);
+    color:var(--text);
+  }
+  .btn-ghost:hover{ border-color:var(--copper-bright); color:var(--copper-bright); }
+
+  /* signature: animated wiring diagram */
+  .wire-art{
+    position:relative;
+    aspect-ratio:1/1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .wire-art svg{ width:100%; height:100%; }
+  .pulse-dot{ animation:pulseMove 1.8s ease-in-out infinite; }
+  .glow{ filter:drop-shadow(0 0 6px var(--live)); }
+  @keyframes pulseMove{
+    from{ offset-distance:0%; }
+    to{ offset-distance:100%; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .pulse-dot{ animation:none; }
+  }
+
+  /* ===== Section shell ===== */
+  section{ position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:64px 24px; }
+  .section-head{ margin-bottom:38px; }
+  .section-head .eyebrow{ margin-bottom:10px; }
+  h2{
+    font-family:'Orbitron', sans-serif;
+    font-size:clamp(1.8rem, 4vw, 2.6rem);
+    font-weight:700;
+  }
+  .section-desc{ color:var(--text-dim); margin-top:10px; max-width:58ch; }
+
+  /* ===== Product grid ===== */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:18px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px;
+    transition:border-color .2s, transform .2s;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:var(--line);
+    transition:background .2s;
+  }
+  .card:hover{ transform:translateY(-4px); border-color:var(--copper); }
+  .card:hover::before{ background:var(--copper-bright); }
+  .card-top{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .card-ic{
+    width:46px; height:46px;
+    border-radius:10px;
+    background:rgba(199,121,63,.12);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--copper-bright);
+    font-size:1.3rem;
+  }
+  .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:.68rem;
+    color:var(--ok);
+    background:rgba(95,174,122,.12);
+    border:1px solid rgba(95,174,122,.3);
+    padding:3px 8px;
+    border-radius:20px;
+  }
+  .card h3{ font-size:1.08rem; font-weight:600; margin-bottom:6px; }
+  .card p{ color:var(--text-dim); font-size:.9rem; }
+  .card-foot{
+    margin-top:16px; padding-top:14px;
+    border-top:1px dashed var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .price{ font-family:'JetBrains Mono', monospace; color:var(--copper-bright); font-weight:600; }
+  .order-link{
+    font-size:.82rem; color:var(--text-dim); text-decoration:none;
+    display:flex; align-items:center; gap:5px;
+  }
+  .order-link:hover{ color:var(--copper-bright); }
+
+  /* ===== Category folders — inventory-tag style with per-card accent on hover ===== */
+  [data-accent="amber"]{ --accent:#e69a5c; --accent-rgb:230,154,92; }
+  [data-accent="teal"]{ --accent:#4fb6a8; --accent-rgb:79,182,168; }
+  [data-accent="blue"]{ --accent:#5b9bd5; --accent-rgb:91,155,213; }
+  [data-accent="green"]{ --accent:#5fae7a; --accent-rgb:95,174,122; }
+  [data-accent="red"]{ --accent:#d9685c; --accent-rgb:217,104,92; }
+  [data-accent="purple"]{ --accent:#9d7bd8; --accent-rgb:157,123,216; }
+
+  .folder-row{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+    gap:34px 22px;
+  }
+  .folder-card{
+    position:relative;
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:36px 20px 24px;
+    text-align:center;
+    text-decoration:none;
+    display:block;
+    transition:border-color .25s ease, box-shadow .3s ease, transform .3s ease;
+  }
+  /* punch hole at the top, like a hanging inventory tag */
+  .folder-card::before{
+    content:"";
+    position:absolute;
+    top:14px; left:50%;
+    transform:translateX(-50%);
+    width:14px; height:14px;
+    border-radius:50%;
+    background:var(--bg);
+    border:2px solid var(--line);
+    transition:border-color .25s ease;
+  }
+  .folder-card .f-index{
+    position:absolute; top:16px; left:18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:.65rem;
+    color:var(--text-dim);
+    letter-spacing:.05em;
+    transition:color .25s ease;
+  }
+  .folder-card:hover{
+    border-color:var(--accent);
+    box-shadow:0 28px 52px -14px rgba(var(--accent-rgb), .4);
+    transform:translateY(-8px) rotate(-1deg);
+  }
+  .folder-card:hover::before{ border-color:var(--accent); }
+  .folder-card:hover .f-index{ color:var(--accent); }
+
+  .folder-card .f-icon-wrap{
+    width:54px; height:54px;
+    margin:18px auto 14px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--panel);
+    color:var(--text-dim);
+    border:1px solid var(--line);
+    transition:color .25s ease, border-color .25s ease, background .25s ease, transform .3s ease;
+  }
+  .folder-card .f-icon-wrap svg{ width:24px; height:24px; }
+  .folder-card:hover .f-icon-wrap{
+    color:var(--accent);
+    border-color:var(--accent);
+    background:rgba(var(--accent-rgb), .14);
+    transform:scale(1.08) rotate(6deg);
+  }
+
+  .folder-card h4{ font-size:1.05rem; font-weight:700; color:var(--text); }
+  .folder-card .underline{
+    width:24px; height:2px; background:var(--line);
+    margin:10px auto; border-radius:2px;
+    transition:width .3s ease, background .3s ease;
+  }
+  .folder-card:hover .underline{ width:46px; background:var(--accent); }
+  .folder-card span.sub{ display:block; font-size:.78rem; color:var(--text-dim); min-height:2.6em; }
+  .folder-card .f-count{
+    margin-top:16px;
+    display:inline-block;
+    font-family:'JetBrains Mono', monospace; font-size:.68rem; color:var(--text-dim);
+    padding:4px 12px; border-radius:20px; border:1px dashed var(--line);
+    transition:color .25s ease, border-color .25s ease;
+  }
+  .folder-card:hover .f-count{ color:var(--accent); border-color:var(--accent); border-style:solid; }
+
+  /* ===== About section — feature grid & stats ===== */
+  .about-body{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    margin-top:34px;
+    align-items:start;
+  }
+  .about-body p{ color:var(--text-dim); margin-bottom:16px; font-size:.96rem; }
+  .about-body p:last-child{ margin-bottom:0; }
+  .feature-list{ display:flex; flex-direction:column; gap:18px; }
+  .feature-item{ display:flex; gap:14px; align-items:flex-start; }
+  .feature-ic{
+    width:38px; height:38px; flex-shrink:0;
+    border-radius:10px;
+    background:rgba(230,154,92,.12);
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--copper-bright);
+  }
+  .feature-ic svg{ width:19px; height:19px; }
+  .feature-item h5{ font-size:.96rem; font-weight:600; color:var(--text); margin-bottom:3px; }
+  .feature-item p{ font-size:.85rem; color:var(--text-dim); margin:0; }
+
+  .stats-row{
+    margin-top:44px;
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:16px;
+  }
+  .stat-box{
+    text-align:center;
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:22px 12px;
+  }
+  .stat-box .num{
+    font-family:'Orbitron', sans-serif;
+    font-weight:800;
+    font-size:1.9rem;
+    color:var(--copper-bright);
+  }
+  .stat-box .lbl{ margin-top:4px; font-size:.78rem; color:var(--text-dim); }
+
+  @media (max-width: 1040px){
+    .about-body{ grid-template-columns:1fr; }
+    .stats-row{ grid-template-columns:repeat(2, 1fr); }
+  }
+
+  /* ===== Contact strip ===== */
+  .contact-panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:44px;
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:36px;
+    align-items:center;
+  }
+  .contact-list{ display:flex; flex-direction:column; gap:14px; }
+  .contact-row{
+    display:flex; align-items:center; gap:14px;
+    text-decoration:none; color:var(--text);
+  }
+  .contact-row .ic{
+    width:42px; height:42px; border-radius:10px;
+    background:rgba(199,121,63,.14);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--copper-bright); flex-shrink:0;
+  }
+  .contact-row strong{ display:block; font-size:.95rem; }
+  .contact-row span{ color:var(--text-dim); font-size:.85rem; }
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:26px 24px;
+    text-align:center;
+    color:var(--text-dim);
+    font-size:.85rem;
+    position:relative; z-index:1;
+  }
+
+  @media (max-width: 1040px){
+    .hero{ grid-template-columns:1fr; padding-top:48px; }
+    .wire-art{ max-width:280px; margin:0 auto; order:-1; }
+    nav.menu{
+      position:fixed; top:0; right:0; height:100vh; width:78%; max-width:320px;
+      background:var(--bg-soft); border-left:1px solid var(--line);
+      flex-direction:column; padding:90px 20px 20px;
+      transform:translateX(100%);
+      transition:transform .25s ease;
+      z-index:90;
+      overflow-y:auto;
+    }
+    nav.menu.open{ transform:translateX(0); }
+    .menu > li{ width:100%; }
+    .menu-link{ width:100%; justify-content:space-between; }
+    .dropdown{
+      position:static; opacity:1; visibility:visible; transform:none;
+      display:none; box-shadow:none; margin-top:4px;
+    }
+    li.has-dropdown.open .dropdown{ display:block; }
+    li.has-dropdown:hover .dropdown{ display:none; }
+    li.has-dropdown.open:hover .dropdown{ display:block; }
+    .menu-toggle{
+      display:flex; align-items:center; justify-content:center;
+      width:42px; height:42px; border-radius:10px;
+      background:var(--panel); border:1px solid var(--line);
+      color:var(--text); z-index:95; position:relative;
+    }
+    .contact-panel{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#top" class="brand">
+        <svg class="logo-mark" width="38" height="38" viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e69a5c">
+                <animate attributeName="stop-color" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                  values="#e69a5c;#e4c14a;#4fb6a8;#5b9bd5;#9d7bd8;#d9685c;#e69a5c"/>
+              </stop>
+              <stop offset="1" stop-color="#e4c14a">
+                <animate attributeName="stop-color" dur="12s" repeatCount="indefinite" calcMode="discrete"
+                  values="#e4c14a;#4fb6a8;#5b9bd5;#9d7bd8;#d9685c;#e69a5c;#e4c14a"/>
+              </stop>
+            </linearGradient>
+          </defs>
+          <polygon points="22,2 40,12 40,32 22,42 4,32 4,12" fill="var(--panel)" stroke="url(#logoGrad)" stroke-width="2"/>
+          <path d="M25 7 L13 25 L20 25 L18 37 L33 17 L25 17 Z" fill="url(#logoGrad)"/>
+        </svg>
+        <div class="brand-slide">
+          <div class="brand-slide-track">
+            <div class="brand-slide-group">
+              <span class="nayem-text">NAYEM <span class="brand-sub">ONLINE SHOP</span></span>
+              <span class="nayem-text">NAYEM <span class="brand-sub">ONLINE SHOP</span></span>
+            </div>
+            <div class="brand-slide-group">
+              <span class="nayem-text">NAYEM <span class="brand-sub">ONLINE SHOP</span></span>
+              <span class="nayem-text">NAYEM <span class="brand-sub">ONLINE SHOP</span></span>
+            </div>
+          </div>
+        </div>
+      </a>
+
+      <ul class="menu" id="mainMenu">
+        <li data-accent="blue">
+          <a class="menu-link" href="#home">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11.5L12 4l8 7.5"/><path d="M6 10v9a1 1 0 001 1h4v-6h2v6h4a1 1 0 001-1v-9"/></svg>
+            Home
+          </a>
+        </li>
+
+        <li class="has-dropdown" data-accent="amber">
+          <a class="menu-link">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            Products <span class="caret">▾</span>
+          </a>
+          <div class="dropdown">
+            <a href="#cat-wire"><span class="folder-ic">📁</span> Cables & Wires</a>
+            <a href="#cat-switch"><span class="folder-ic">📁</span> Switches & Sockets</a>
+            <a href="#cat-light"><span class="folder-ic">📁</span> Lights & Fittings</a>
+            <a href="#cat-fan"><span class="folder-ic">📁</span> Fans & Cooling</a>
+            <a href="#cat-breaker"><span class="folder-ic">📁</span> Breakers & Panels</a>
+            <a href="#cat-tools"><span class="folder-ic">📁</span> Tools & Accessories</a>
+          </div>
+        </li>
+
+        <li data-accent="green">
+          <a class="menu-link" href="#about">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 8v.01"/></svg>
+            About Us
+          </a>
+        </li>
+        <li data-accent="purple">
+          <a class="menu-link" href="#contact">
+            <svg class="nav-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H8l-4 3.5V5z"/></svg>
+            Contact
+          </a>
+        </li>
+      </ul>
+
+      <div class="nav-actions">
+        <a class="icon-btn" href="mailto:nayemdup@gmail.com" aria-label="Send email" data-label="Email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 6l9 7 9-7"/></svg>
+        </a>
+        <a class="icon-btn" href="https://wa.me/6585466047" target="_blank" aria-label="WhatsApp" data-label="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.4A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 20a8.9 8.9 0 006.3-15.6zM12 18.3a6.3 6.3 0 01-3.2-.9l-.2-.1-2.4.8.8-2.3-.2-.2A6.3 6.3 0 1118.3 12 6.3 6.3 0 0112 18.3zm3.4-4.7c-.2-.1-1.1-.5-1.3-.6s-.3-.1-.4.1-.5.6-.6.7-.2.2-.4.1a5.1 5.1 0 01-1.5-.9 5.7 5.7 0 01-1-1.3c-.1-.2 0-.3.1-.4l.3-.4c.1-.1.1-.2.2-.3a.4.4 0 000-.4c-.1-.1-.4-1-.6-1.4s-.3-.3-.4-.3h-.4a.7.7 0 00-.5.2 2.2 2.2 0 00-.7 1.6 3.8 3.8 0 00.8 2 8.6 8.6 0 003.3 2.9c.5.2.8.3 1.1.4a2.6 2.6 0 001.2.1 2 2 0 001.3-.9 1.6 1.6 0 00.1-.9c-.1-.1-.2-.1-.4-.2z"/></svg>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="hero" id="home">
+      <div>
+        <div class="eyebrow">Your Trusted Electrical Supplier</div>
+        <h1 class="hero-name">NAYEM<br><span class="accent">Online Shop</span></h1>
+        <p class="hero-sub">Quality cables, switches, lights and fans — every electrical product you need, in one place, at prices you can trust.</p>
+        <div class="hero-cta">
+          <a href="#products" class="btn btn-primary">View Products</a>
+          <a href="https://wa.me/6585466047" target="_blank" class="btn btn-ghost">Chat on WhatsApp</a>
+        </div>
+      </div>
+
+      <div class="wire-art" aria-hidden="true">
+        <svg viewBox="0 0 300 300">
+          <circle cx="150" cy="150" r="128" fill="none" stroke="var(--line)" stroke-width="1"/>
+
+          <!-- six spokes from the hub to each product-category node -->
+          <path d="M150 150 L150 30"  fill="none" stroke="var(--line)" stroke-width="3"/>
+          <path d="M150 150 L254 90"  fill="none" stroke="var(--line)" stroke-width="3"/>
+          <path d="M150 150 L254 210" fill="none" stroke="var(--line)" stroke-width="3"/>
+          <path d="M150 150 L150 270" fill="none" stroke="var(--line)" stroke-width="3"/>
+          <path d="M150 150 L46 210"  fill="none" stroke="var(--line)" stroke-width="3"/>
+          <path d="M150 150 L46 90"   fill="none" stroke="var(--line)" stroke-width="3"/>
+
+          <!-- traveling current pulses, staggered -->
+          <circle r="5" fill="var(--live)" class="pulse-dot glow" style="offset-path:path('M150 150 L150 30'); animation-delay:0s;"/>
+          <circle r="5" fill="var(--live)" class="pulse-dot glow" style="offset-path:path('M150 150 L254 90'); animation-delay:.5s;"/>
+          <circle r="5" fill="var(--live)" class="pulse-dot glow" style="offset-path:path('M150 150 L254 210'); animation-delay:1s;"/>
+          <circle r="5" fill="var(--live)" class="pulse-dot glow" style="offset-path:path('M150 150 L150 270'); animation-delay:1.5s;"/>
+          <circle r="5" fill="var(--live)" class="pulse-dot glow" style="offset-path:path('M150 150 L46 210'); animation-delay:2s;"/>
+          <circle r="5" fill="var(--live)" class="pulse-dot glow" style="offset-path:path('M150 150 L46 90'); animation-delay:2.5s;"/>
+
+          <!-- category nodes -->
+          <g font-family="'Inter', sans-serif" font-size="10" fill="var(--text-dim)" text-anchor="middle">
+            <circle cx="150" cy="30"  r="14" fill="var(--panel)" stroke="var(--copper)" stroke-width="1.6"/>
+            <text x="150" y="34" font-size="13">🔌</text>
+
+            <circle cx="254" cy="90" r="14" fill="var(--panel)" stroke="var(--copper)" stroke-width="1.6"/>
+            <text x="254" y="94" font-size="13">🔲</text>
+
+            <circle cx="254" cy="210" r="14" fill="var(--panel)" stroke="var(--copper)" stroke-width="1.6"/>
+            <text x="254" y="214" font-size="13">💡</text>
+
+            <circle cx="150" cy="270" r="14" fill="var(--panel)" stroke="var(--copper)" stroke-width="1.6"/>
+            <text x="150" y="274" font-size="13">🌀</text>
+
+            <circle cx="46" cy="210" r="14" fill="var(--panel)" stroke="var(--copper)" stroke-width="1.6"/>
+            <text x="46" y="214" font-size="13">🛡️</text>
+
+            <circle cx="46" cy="90" r="14" fill="var(--panel)" stroke="var(--copper)" stroke-width="1.6"/>
+            <text x="46" y="94" font-size="13">🧰</text>
+          </g>
+
+          <!-- central hub -->
+          <circle cx="150" cy="150" r="34" fill="var(--bg-soft)" stroke="var(--copper-bright)" stroke-width="2">
+            <animate attributeName="r" values="32;37;32" dur="2.6s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="150" cy="150" r="34" fill="none" stroke="var(--live)" stroke-width="1.4" opacity="0.6">
+            <animate attributeName="r" values="34;54;34" dur="2.6s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.6;0;0.6" dur="2.6s" repeatCount="indefinite"/>
+          </circle>
+          <text x="150" y="158" text-anchor="middle" font-size="30" fill="var(--copper-bright)" font-family="'Orbitron', sans-serif">⚡</text>
+        </svg>
+      </div>
+    </div>
+
+    <section id="products">
+      <div class="section-head">
+        <div class="eyebrow">Categories</div>
+        <h2>Product Folders</h2>
+        <p class="section-desc">Click any folder to see every product in that category.</p>
+      </div>
+      <div class="folder-row">
+        <a class="folder-card" data-accent="amber" id="cat-wire" href="#cat-wire">
+          <span class="f-index">01 / 06</span>
+          <span class="f-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></span>
+          <h4>Cables & Wires</h4>
+          <div class="underline"></div>
+          <span class="sub">Single core, multi core, earthing wire</span>
+          <span class="f-count">18 items</span>
+        </a>
+
+        <a class="folder-card" data-accent="blue" id="cat-switch" href="#cat-switch">
+          <span class="f-index">02 / 06</span>
+          <span class="f-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="4" width="10" height="16" rx="5"/><circle cx="12" cy="9" r="2.4" fill="currentColor" stroke="none"/></svg></span>
+          <h4>Switches & Sockets</h4>
+          <div class="underline"></div>
+          <span class="sub">Modular switches, sockets, regulators</span>
+          <span class="f-count">24 items</span>
+        </a>
+
+        <a class="folder-card" data-accent="green" id="cat-light" href="#cat-light">
+          <span class="f-index">03 / 06</span>
+          <span class="f-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3 11.2V17h6v-2.8A6 6 0 0012 3z"/></svg></span>
+          <h4>Lights & Fittings</h4>
+          <div class="underline"></div>
+          <span class="sub">LED bulbs, panel lights, street lights</span>
+          <span class="f-count">32 items</span>
+        </a>
+
+        <a class="folder-card" data-accent="teal" id="cat-fan" href="#cat-fan">
+          <span class="f-index">04 / 06</span>
+          <span class="f-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12 12c0-3 1-6 4-6s2 4-4 6zM12 12c-3 0-6-1-6-4s4-2 6 4zM12 12c0 3-1 6-4 6s-2-4 4-6zM12 12c3 0 6 1 6 4s-4 2-6-4z"/></svg></span>
+          <h4>Fans & Cooling</h4>
+          <div class="underline"></div>
+          <span class="sub">Ceiling fans, exhaust fans, stand fans</span>
+          <span class="f-count">12 items</span>
+        </a>
+
+        <a class="folder-card" data-accent="red" id="cat-breaker" href="#cat-breaker">
+          <span class="f-index">05 / 06</span>
+          <span class="f-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5l7.5 3.5v5.5c0 4.7-3.2 8-7.5 9.5-4.3-1.5-7.5-4.8-7.5-9.5V6l7.5-3.5z"/></svg></span>
+          <h4>Breakers & Panels</h4>
+          <div class="underline"></div>
+          <span class="sub">MCBs, distribution boards, fuses</span>
+          <span class="f-count">9 items</span>
+        </a>
+
+        <a class="folder-card" data-accent="purple" id="cat-tools" href="#cat-tools">
+          <span class="f-index">06 / 06</span>
+          <span class="f-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.1 2.1-2.8-2.8 2.1-2.1z"/></svg></span>
+          <h4>Tools & Accessories</h4>
+          <div class="underline"></div>
+          <span class="sub">Testers, tape, connectors, screwdrivers</span>
+          <span class="f-count">15 items</span>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <div class="eyebrow">Popular Products</div>
+        <h2>Featured Picks</h2>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-top"><div class="card-ic">🔌</div><span class="tag">In Stock</span></div>
+          <h3>Multi-Core Cable — 100m</h3>
+          <p>High-grade copper core with safe insulation.</p>
+          <div class="card-foot"><span class="price">$29</span><a class="order-link" href="https://wa.me/6585466047" target="_blank">Order now →</a></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-ic">💡</div><span class="tag">In Stock</span></div>
+          <h3>LED Bulb 15W</h3>
+          <p>Energy efficient with a long-lasting glow.</p>
+          <div class="card-foot"><span class="price">$2</span><a class="order-link" href="https://wa.me/6585466047" target="_blank">Order now →</a></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-ic">🌀</div><span class="tag">In Stock</span></div>
+          <h3>Ceiling Fan 56"</h3>
+          <p>Powerful motor, low noise, built to last.</p>
+          <div class="card-foot"><span class="price">$26</span><a class="order-link" href="https://wa.me/6585466047" target="_blank">Order now →</a></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-ic">🔲</div><span class="tag">In Stock</span></div>
+          <h3>Modular Switch Board</h3>
+          <p>4-gang switch with a fire-resistant body.</p>
+          <div class="card-foot"><span class="price">$4</span><a class="order-link" href="https://wa.me/6585466047" target="_blank">Order now →</a></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-ic">🛡️</div><span class="tag">In Stock</span></div>
+          <h3>MCB Breaker 32A</h3>
+          <p>Protects your circuit from short faults.</p>
+          <div class="card-foot"><span class="price">$3</span><a class="order-link" href="https://wa.me/6585466047" target="_blank">Order now →</a></div>
+        </div>
+        <div class="card">
+          <div class="card-top"><div class="card-ic">🧰</div><span class="tag">In Stock</span></div>
+          <h3>Electrician Tool Kit</h3>
+          <p>Tester, pliers, and screwdriver set.</p>
+          <div class="card-foot"><span class="price">$9</span><a class="order-link" href="https://wa.me/6585466047" target="_blank">Order now →</a></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="section-head">
+        <div class="eyebrow">About Us</div>
+        <h2>About NAYEM ONLINE SHOP</h2>
+        <p class="section-desc">Your one-stop shop for reliable, high-quality electrical products — trusted by homeowners, electricians, and businesses alike.</p>
+      </div>
+
+      <div class="about-body">
+        <div>
+          <p>NAYEM ONLINE SHOP started with a simple goal: make it easy to find genuine, safe, and affordable electrical products without the guesswork. Over the years, we've grown from a small local counter into a trusted supplier for households, contractors, and small businesses who need parts they can rely on.</p>
+          <p>Every cable, switch, breaker, and fitting we sell is checked for quality before it reaches you. We work directly with reputable manufacturers and distributors, which means fewer middlemen, fairer prices, and products that actually last.</p>
+          <p>Whether you're rewiring a home, fixing a faulty switch, or stocking up for a full commercial project, our team is ready to help you pick the right part the first time — and we're just a call or WhatsApp message away if something goes wrong.</p>
+        </div>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5l7.5 3.5v5.5c0 4.7-3.2 8-7.5 9.5-4.3-1.5-7.5-4.8-7.5-9.5V6l7.5-3.5z"/><path d="M9 12l2 2 4-4.5"/></svg></span>
+            <div>
+              <h5>Genuine, Tested Products</h5>
+              <p>Every item is sourced from verified brands and checked for safety before it's listed.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>
+            <div>
+              <h5>Fast, Reliable Service</h5>
+              <p>Quick replies on WhatsApp and email, with orders processed the same day.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21c4.5-3 7-6.5 7-10.5A7 7 0 005 10.5C5 14.5 7.5 18 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span>
+            <div>
+              <h5>Right Part, Right Advice</h5>
+              <p>Not sure what you need? Tell us the problem and we'll help you find the right fix.</p>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg></span>
+            <div>
+              <h5>Everything in One Place</h5>
+              <p>From wires to fans to breakers — no need to shop around multiple stores.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box"><div class="num">100+</div><div class="lbl">Products Listed</div></div>
+        <div class="stat-box"><div class="num">6</div><div class="lbl">Categories</div></div>
+        <div class="stat-box"><div class="num">24h</div><div class="lbl">Response Time</div></div>
+        <div class="stat-box"><div class="num">100%</div><div class="lbl">Genuine Products</div></div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="contact-panel">
+        <div>
+          <div class="eyebrow">Get In Touch</div>
+          <h2>Reach out for orders or advice</h2>
+          <p class="section-desc">Send us a message directly by email or WhatsApp and we'll get back to you quickly.</p>
+        </div>
+        <div class="contact-list">
+          <a class="contact-row" href="mailto:nayemdup@gmail.com">
+            <span class="ic">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h18v14H3z"/><path d="M3 6l9 7 9-7"/></svg>
+            </span>
+            <span><strong>Email</strong><span>nayemdup@gmail.com</span></span>
+          </a>
+          <a class="contact-row" href="https://wa.me/6585466047" target="_blank">
+            <span class="ic">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.4A8.9 8.9 0 0012 4a8.9 8.9 0 00-7.7 13.4L3 21l3.7-1.2A8.9 8.9 0 0012 20a8.9 8.9 0 006.3-15.6zM12 18.3a6.3 6.3 0 01-3.2-.9l-.2-.1-2.4.8.8-2.3-.2-.2A6.3 6.3 0 1118.3 12 6.3 6.3 0 0112 18.3z"/></svg>
+            </span>
+            <span><strong>WhatsApp</strong><span>+65 8546 6047</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © 2026 NAYEM ONLINE SHOP — All rights reserved.
+  </footer>
+
+  <script>
+    const toggle = document.getElementById('menuToggle');
+    const menu = document.getElementById('mainMenu');
+    toggle.addEventListener('click', () => menu.classList.toggle('open'));
+
+    // mobile: tap dropdown parent to expand its "folder"
+    document.querySelectorAll('.has-dropdown > .menu-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        if (window.innerWidth <= 880) {
+          e.preventDefault();
+          link.parentElement.classList.toggle('open');
+        }
+      });
+    });
+
+    // close mobile menu after choosing a link
+    document.querySelectorAll('.dropdown a, .menu > li > a:not(.has-dropdown .menu-link)').forEach(a => {
+      a.addEventListener('click', () => {
+        if (window.innerWidth <= 880) menu.classList.remove('open');
+      });
+    });
+  </script>
+
+</body>
+</html>
